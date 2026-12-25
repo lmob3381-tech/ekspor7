@@ -72,7 +72,11 @@ jobs:
           mkdir -p cloud/out
           gh release download runner -R "lmob3381-tech/ekspor" -p 'lelemotion-linux-runner.tar.gz' -O cloud/runner.tar.gz --clobber
           tar -xzf cloud/runner.tar.gz -C cloud
-          gh release download cloud-jobs -R "$GITHUB_REPOSITORY" -p "$ASSET" -O cloud/job.absproj --clobber
+          if [[ "$ASSET" == http://* || "$ASSET" == https://* ]]; then
+            curl -fsSL "$ASSET" -o cloud/job.absproj
+          else
+            gh release download cloud-jobs -R "$GITHUB_REPOSITORY" -p "$ASSET" -O cloud/job.absproj --clobber
+          fi
       - name: Describe the job
         run: |
           python3 - <<'PY'
